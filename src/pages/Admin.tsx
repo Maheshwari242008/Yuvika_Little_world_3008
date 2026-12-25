@@ -9,9 +9,10 @@ import { Navigate } from 'react-router-dom';
 import { CollectionSection, EventSection } from '../components/Studio';
 import OlderUploads from '../components/OlderUploads';
 import { SLUG } from '../lib/memories';
+import YearUploads from '../components/YearUploads';
 import type { Profile } from '../lib/types';
 
-const SECTIONS = [['profile', '👧 Profile'], ['months', '🍼 First 12 Months'], ['dream', '🗺️ Dreamland'], ['moments', '🎂 Special Moments'], ['older', '📦 Older uploads']];
+const SECTIONS = [['profile', '👧 Profile'], ['months', '🍼 First 12 Months'], ['dream', '🗺️ Dreamland'], ['moments', '🎂 Special Moments'], ['slides', '🎞️ Yearly Slideshow'], ['older', '📦 Older uploads']];
 const PROFILE_ID = '00000000-0000-0000-0000-000000000001';
 
 export default function Admin() {
@@ -33,20 +34,24 @@ export default function Admin() {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  // Re-check only when the person changes, not every time the session is refreshed.
+  const userId = session?.user.id;
   useEffect(() => {
     let active = true;
-    if (!session || !supabase) { setAdminCheck('checking'); return; }
+    if (!userId || !supabase) { setAdminCheck('checking'); return; }
     (async () => {
-      const { data, error } = await supabase.from('admin_users').select('user_id').eq('user_id', session.user.id).maybeSingle();
+      const { data, error } = await supabase.from('admin_users').select('user_id').eq('user_id', userId).maybeSingle();
       if (!active) return;
-      if (error || !data) {
+      // A weak network must not sign the family out.
+      if (error) { toast.error('Could not check access. Check your internet and reload the page.'); return; }
+      if (!data) {
         setAdminCheck('denied');
         await supabase.auth.signOut();
         toast.error('This account is not authorized to access the admin dashboard.');
       } else setAdminCheck('allowed');
     })();
     return () => { active = false; };
-  }, [session]);
+  }, [userId]);
 
   async function persist(p: Profile) {
     if (!supabase) return false;
@@ -133,6 +138,7 @@ export default function Admin() {
         {tab === 'months' && <CollectionSection key="months" slug={SLUG.year} title="First 12 Months" hint="Pick a month, then add its photos." months />}
         {tab === 'dream' && <EventSection key="dream" type="outing" />}
         {tab === 'moments' && <EventSection key="moments" type="moment" />}
+        {tab === 'slides' && <YearUploads />}
         {tab === 'older' && <OlderUploads />}
         </div>
       </div>

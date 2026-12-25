@@ -4,7 +4,7 @@ import ThemePicker from './ThemePicker';
 import FloatingIcons from './FloatingIcons';
 import MusicPlayer from './MusicPlayer';
 
-const links = [['Home', '/'], ['About Yuvika', '/about'], ['First 12 Months', '/first-year'], ['Dreamland', '/dreamland'], ['Special Moments', '/moments']];
+const links = [['Home', '/'], ['About Yuvika', '/about'], ['First 12 Months', '/first-year'], ['Dreamland', '/dreamland'], ['Special Moments', '/moments'], ['Slideshow', '/slideshow']];
 
 export default function SiteShell({ children }: { children: React.ReactNode }) {
   return (

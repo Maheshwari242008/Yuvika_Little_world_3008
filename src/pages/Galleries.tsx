@@ -17,7 +17,7 @@ export function Moments() {
     .sort((a, b) => (b.event_date || '').localeCompare(a.event_date || ''));
   return <section className="inner-page">
     <div className="page-heading"><h1>Special Moments</h1></div>
-    <div className="chips">{[['all', 'All'], ['birthday', '🎂 Birthdays'], ['festival', '🪔 Festivals']].map(([v, l]) => <button type="button" key={v} className={cat === v ? 'on' : ''} onClick={() => setCat(v)}>{l}</button>)}</div>
+    <div className="chips">{[['all', 'All'], ...MOMENTS].map(([v, l]) => <button type="button" key={v} className={cat === v ? 'on' : ''} onClick={() => setCat(v)}>{l}</button>)}</div>
     <input className="search" placeholder="Search events" aria-label="Search events" value={q} onChange={e => setQ(e.target.value)} />
     {!rows ? <p className="loading">Gathering precious moments…</p> : error ? <p role="alert">Could not load: {error}</p> : !shown.length && <p>No moments here yet.</p>}
     {shown.map(a => <article key={a.id} className="event">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { LockKeyhole } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '../lib/supabase';
@@ -11,9 +11,11 @@ export default function CreatorLogin() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [recovery, setRecovery] = useState(fromResetEmail);
+  const [signedIn, setSignedIn] = useState<boolean | null>(supabase ? null : false);
   const navigate = useNavigate();
 
   useEffect(() => {
+    supabase?.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
     const sub = supabase?.auth.onAuthStateChange(e => { if (e === 'PASSWORD_RECOVERY') setRecovery(true); });
     return () => sub?.data.subscription.unsubscribe();
   }, []);
@@ -34,6 +36,10 @@ export default function CreatorLogin() {
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/creator-login` });
     error ? toast.error(error.message) : toast.success('Check your email for the reset link.');
   }
+
+  // Already signed in: go straight to the dashboard instead of asking again.
+  if (!recovery && signedIn === null) return null;
+  if (!recovery && signedIn) return <Navigate to="/creator-dashboard" replace />;
 
   return (
     <section className="admin-page">

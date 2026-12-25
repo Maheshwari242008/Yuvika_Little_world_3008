@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '../lib/supabase';
-import { SLUG, allPhotos, isAudio, sectionAlbum } from '../lib/memories';
+import { SLIDE_PREFIX, SLUG, allPhotos, isAudio, sectionAlbum } from '../lib/memories';
 import type { Photo } from '../lib/types';
 import { Manage } from './Studio';
 
@@ -12,7 +12,7 @@ export default function OlderUploads() {
     (async () => {
       const { data, error } = await supabase!.from('albums').select('id,slug,kind');
       if (error) throw error;
-      const used = new Set(data.filter(a => a.kind || a.slug === SLUG.year || a.slug === SLUG.portrait).map(a => a.id));
+      const used = new Set(data.filter(a => a.kind || a.slug === SLUG.year || a.slug === SLUG.portrait || a.slug.startsWith(SLIDE_PREFIX)).map(a => a.id));
       setPhotos((await allPhotos()).filter(p => !used.has(p.album_id) && p.secure_url && !isAudio(p)));
     })().catch(e => toast.error(e.message));
   }, []);

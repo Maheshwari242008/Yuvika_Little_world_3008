@@ -9,6 +9,7 @@ import Dreamland from './pages/Dreamland';
 import { Moments } from './pages/Galleries';
 import FirstYear from './pages/FirstYear';
 import Admin from './pages/Admin';
+import Slideshow from './pages/Slideshow';
 import CreatorLogin from './pages/CreatorLogin';
 
 export default function App() {
@@ -24,7 +25,7 @@ export default function App() {
               <Route path="/photos" element={<Navigate to="/first-year" replace />} />
               <Route path="/dreamland" element={<Dreamland />} />
               <Route path="/timeline" element={<Navigate to="/" replace />} />
-              <Route path="/moments" element={<Moments />} />
+              <Route path="/moments" element={<Moments />} /><Route path="/slideshow" element={<Slideshow />} />
               <Route path="/favorites" element={<Navigate to="/" replace />} />
               <Route path="/letters" element={<Navigate to="/" replace />} />
               <Route path="/creator-login" element={<CreatorLogin />} />

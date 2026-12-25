@@ -261,3 +261,12 @@ h1 em,h2 em{color:var(--accent);font-weight:500}
 .cloud{animation:float 9s ease-in-out infinite alternate}
 @keyframes hop{50%{translate:0 -7px}}@keyframes float{to{translate:34px 0}}
 @media(min-width:900px){.admin-dashboard{max-width:1080px;display:grid;grid-template-columns:210px 1fr;gap:0 24px;align-items:start}.admin-head{grid-column:1/-1}.studio-nav{flex-direction:column;position:sticky;top:16px;margin-top:24px}.studio-nav button{text-align:left}}
+
+/* Keep heads in the picture: small photos show in full, portraits crop from the lower part first. */
+.thumbs img,.manage-item img,.pending-item img{object-fit:contain;background:var(--soft)}
+.portrait-inner img,.about-photo img,.avatar-preview img,.row img{object-position:50% 15%}
+.keepsake img{aspect-ratio:auto;height:auto;object-fit:contain}
+
+/* Yearly slideshow */
+.show-img{animation:show-in .8s ease}
+@keyframes show-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
