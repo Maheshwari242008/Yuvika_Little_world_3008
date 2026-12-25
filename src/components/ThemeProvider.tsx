@@ -1,0 +1,4 @@
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'; import type { ThemeId } from '../lib/types';
+type ThemeContextValue={theme:ThemeId;setTheme:(theme:ThemeId)=>void}; const Ctx=createContext<ThemeContextValue|null>(null);
+export function ThemeProvider({children}:{children:ReactNode}) { const [theme,setThemeState]=useState<ThemeId>(()=>{const s=localStorage.getItem('yuvika-theme');return s==='galaxy'||s==='vintage'?s:'pastel'}); const setTheme=(v:ThemeId)=>{setThemeState(v);localStorage.setItem('yuvika-theme',v)}; useEffect(()=>{document.documentElement.dataset.theme=theme},[theme]); const value=useMemo(()=>({theme,setTheme}),[theme]); return <Ctx.Provider value={value}>{children}</Ctx.Provider> }
+export function useTheme(){const v=useContext(Ctx);if(!v)throw new Error('useTheme must be used inside ThemeProvider');return v}
