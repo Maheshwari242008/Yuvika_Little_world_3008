@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
 
     const { public_id, resource_type } = await req.json();
     const kind = resource_type === 'video' ? 'video' : 'image'; // Cloudinary stores audio as "video"
-    if (typeof public_id !== 'string' || !/^yuvika-(gallery|profile)-[a-f0-9-]+$/.test(public_id)) throw new Error('Invalid Cloudinary asset identifier');
+    if (typeof public_id !== 'string' || !/^(yuvika-memories\/)?yuvika-(gallery|profile)-[a-f0-9-]+$/.test(public_id)) throw new Error('Invalid Cloudinary asset identifier');
 
     const cloud = Deno.env.get('CLOUDINARY_CLOUD_NAME')!;
     const apiKey = Deno.env.get('CLOUDINARY_API_KEY')!;
@@ -41,6 +41,7 @@ Deno.serve(async (req) => {
     if (!response.ok || !['ok', 'not found'].includes(result.result)) throw new Error(result.error?.message || 'Cloudinary deletion failed');
     return new Response(JSON.stringify({ ok: true }), { headers: { ...cors, 'Content-Type': 'application/json' } });
   } catch (error) {
+    console.error('DELETE FAILED:', error instanceof Error ? error.message : error);
     return new Response(JSON.stringify({ error: error instanceof Error ? error.message : 'Request failed' }), { status: 403, headers: { ...cors, 'Content-Type': 'application/json' } });
   }
 });
