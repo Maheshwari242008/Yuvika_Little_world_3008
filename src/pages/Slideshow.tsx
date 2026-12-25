@@ -1,4 +1,4 @@
-import YearSlideshow from '../components/YearSlideShow';
+import YearSlideshow from '../components/YearSlideshow';
 
 export default function Slideshow() {
   return <section className="inner-page">
