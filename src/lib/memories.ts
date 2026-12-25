@@ -7,6 +7,7 @@ export type Pending = { id: string; file: File; preview: string; caption: string
 export const SLUG = { year: 'first-year', portrait: 'family-portrait', wall: 'memory-wall', family: 'family-memories', voices: 'little-voices' } as const;
 /** Photos uploaded directly for one year's slideshow live in an album per year. */
 export const SLIDE_PREFIX = 'slideshow-year-';
+export const MAX_YEAR = 50;
 export const MOMENTS = [['birthday', '🎂 Birthdays'], ['festival', '🪔 Festivals'], ['family-outing', '👨‍👩‍👧 Family Outings'], ['weekend', '🌈 Weekends'], ['other', '🎉 Other celebrations']] as const;
 export const niceDate = (d?: string | null) => d ? new Date(`${d}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 export const isAudio = (p: Photo) => !!p.secure_url?.includes('/video/upload/');

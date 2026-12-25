@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { loadAlbums, MOMENTS, SLIDE_PREFIX, SLUG, type Album } from '../lib/memories';
+import { loadAlbums, MOMENTS, MAX_YEAR, SLIDE_PREFIX, SLUG, type Album } from '../lib/memories';
 import { ageFromBirthday } from '../lib/age';
 import { useProfile } from './ProfileProvider';
 
@@ -44,12 +44,13 @@ export default function YearSlideshow() {
   const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
-    const slideSlugs = Array.from({ length: 18 }, (_, n) => `${SLIDE_PREFIX}${n + 1}`);
+    const slideSlugs = Array.from({ length: MAX_YEAR }, (_, n) => `${SLIDE_PREFIX}${n + 1}`);
     Promise.all([loadAlbums('slug', [SLUG.year, ...slideSlugs]), loadAlbums('kind', ['outing', ...MOMENTS.map(m => m[0])])])
       .then(([a, b]) => setAlbums([...a, ...b]), () => { setAlbums([]); toast.error('Could not load the slideshow photos.'); });
   }, []);
 
   const years = byYear(albums || [], profile.birthday);
+  const [x0, setX0] = useState<number | null>(null);
   const go = (d: number) => setI(n => slides ? (n + d + slides.length) % slides.length : 0);
 
   useEffect(() => {
@@ -65,23 +66,41 @@ export default function YearSlideshow() {
     return () => window.removeEventListener('keydown', key);
   });
 
-  const start = (list: Slide[]) => { setI(0); setPlaying(true); setSlides(list); };
+  const [openYear, setOpenYear] = useState('');
+  const start = (year: string, list: Slide[]) => { setOpenYear(year); setI(0); setPlaying(true); setSlides(list); };
   const slide = slides?.[i];
   if (!albums) return <p className="loading">Gathering precious moments…</p>;
   if (!Object.keys(years).length) return <p>No photos yet. Add some from Creator Login and they will play here.</p>;
 
   return <>
-    <div className="chips">
-      {Object.entries(years).map(([y, list]) => <button type="button" key={y} onClick={() => start(list)}>▶ Play Year {y}</button>)}
+    <div className="yearbooks">
+      {Object.entries(years).map(([y, list]) => <button type="button" className="yearbook" key={y} onClick={() => start(y, list)} aria-label={`Play Year ${y}, ${list.length} photos`}>
+        <span className="yearbook-stack">
+          {[2, 1, 0].map(n => list[n] && <img key={n} className={`print print-${n}`} src={list[n].url} alt="" loading="lazy" />)}
+          <span className="yearbook-play"><Play size={22} fill="currentColor" /></span>
+        </span>
+        <b>Year {y}</b>
+        <small>{list.length} {list.length === 1 ? 'photo' : 'photos'}</small>
+      </button>)}
     </div>
-    {slide && createPortal(<div className="lightbox" role="dialog" aria-modal="true" aria-label="Slideshow">
-      <button type="button" className="round sheet-x" onClick={() => setSlides(null)} aria-label="Close slideshow"><X size={18} /></button>
-      <img key={slide.url} className="show-img" src={slide.url} alt={slide.text || 'Memory'} />
-      <p>{slide.text} <small>{i + 1} / {slides!.length}</small></p>
-      <div>
-        <button type="button" className="round" onClick={() => go(-1)} aria-label="Previous photo"><ChevronLeft size={18} /></button>
-        <button type="button" className="round" onClick={() => setPlaying(!playing)} aria-label={playing ? 'Pause' : 'Play'}>{playing ? <Pause size={18} /> : <Play size={18} />}</button>
-        <button type="button" className="round" onClick={() => go(1)} aria-label="Next photo"><ChevronRight size={18} /></button>
+    {slide && createPortal(<div className="show" role="dialog" aria-modal="true" aria-label={`Year ${openYear} slideshow`}>
+      <img className="show-backdrop" src={slide.url} alt="" />
+      <div className="show-top">
+        <b>Year {openYear}</b><small>{i + 1} of {slides!.length}</small>
+        <button type="button" className="show-btn" onClick={() => setSlides(null)} aria-label="Close slideshow"><X size={18} /></button>
+      </div>
+      <div className="show-progress"><i key={`${i}-${playing}`} className={playing ? 'run' : ''} style={{ animationDuration: `${SECONDS}s` }} /></div>
+      <div className="show-stage" onPointerDown={e => setX0(e.clientX)} onPointerUp={e => { if (x0 !== null && Math.abs(e.clientX - x0) > 50) go(e.clientX < x0 ? 1 : -1); setX0(null); }}>
+        <img key={slide.url} className="show-img" src={slide.url} alt={slide.text || 'Memory'} draggable={false} />
+      </div>
+      <p className="show-caption">{slide.text}</p>
+      <div className="show-controls">
+        <button type="button" className="show-btn" onClick={() => go(-1)} aria-label="Previous photo"><ChevronLeft size={20} /></button>
+        <button type="button" className="show-btn big" onClick={() => setPlaying(!playing)} aria-label={playing ? 'Pause' : 'Play'}>{playing ? <Pause size={22} /> : <Play size={22} />}</button>
+        <button type="button" className="show-btn" onClick={() => go(1)} aria-label="Next photo"><ChevronRight size={20} /></button>
+      </div>
+      <div className="show-strip">
+        {slides!.map((s, n) => <button type="button" key={s.url} className={n === i ? 'on' : ''} ref={el => { if (n === i) el?.scrollIntoView({ block: 'nearest', inline: 'center' }); }} onClick={() => setI(n)} aria-label={`Show photo ${n + 1}`}><img src={s.url} alt="" loading="lazy" /></button>)}
       </div>
     </div>, document.body)}
   </>;
